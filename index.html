@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>CBT DZIKRI Pro V5.01 — Sistem Ujian Berbasis Komputer</title>
+  <title>CBT Pro — Sistem Ujian Berbasis Komputer</title>
   <!-- Google Fonts & FontAwesome Icons -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -865,7 +865,7 @@
   <div id="loginView" class="login-wrapper">
     <div class="login-card">
       <img id="loginSchoolLogo" src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png" alt="Logo Sekolah" class="login-logo">
-      <div id="loginSchoolName" class="login-title">CBT DZIKRI PRO V5.01</div>
+      <div id="loginSchoolName" class="login-title">CBT PRO NUSANTARA</div>
       <div id="loginSubtitle" class="login-subtitle">Sistem Ujian Berbasis Komputer Terintegrasi</div>
 
       <form id="loginForm" onsubmit="handleLoginSubmit(event)">
@@ -881,9 +881,14 @@
           <i class="fa-solid fa-right-to-bracket"></i> Masuk Aplikasi
         </button>
       </form>
+      <div style="margin-top:12px; text-align:center;">
+        <button type="button" class="btn btn-outline btn-sm" style="border:none; color:var(--primary); font-size:12.5px;" onclick="openForgotAdminPasswordModal()">
+          <i class="fa-solid fa-key"></i> Lupa Password Admin?
+        </button>
+      </div>
 
       <div style="margin-top:22px; padding-top:16px; border-top:1px solid var(--border); font-size:12px; color:var(--text-muted);">
-        Gunakan akun Guru untuk mengelola ujian/Username Siswa untuk mengikuti ujian. Developer / Pengembang : Jufrin, S.Kom (CBT DZIKRI PRO V5.01)
+        Gunakan akun Guru untuk mengelola ujian atau NIS/Username Siswa untuk mengikuti ujian.
       </div>
     </div>
   </div>
@@ -1073,7 +1078,6 @@
                   <select id="setSemester" class="form-control">
                     <option value="Ganjil">Ganjil</option>
                     <option value="Genap">Genap</option>
-                     <option value="Ujian Akhir Sekolah UAS">Ujian Akhir Sekolah UAS</option>
                   </select>
                 </div>
                 <div class="form-group">
@@ -1104,7 +1108,11 @@
                 </div>
                 <div class="form-group">
                   <label>Kota / Kabupaten (Untuk Tanggal Tanda Tangan Surat)</label>
-                  <input type="text" id="setSchoolCity" class="form-control" placeholder="Contoh: Luwu Utara">
+                  <input type="text" id="setSchoolCity" class="form-control" placeholder="Contoh: Tanjung Jabung Timur">
+                </div>
+                <div class="form-group">
+                  <label>Kode Pemulihan Lupa Password Admin (Opsional)</label>
+                  <input type="text" id="setAdminRecoveryCode" class="form-control" placeholder="Kosongkan jika tetap (Default: NIP Kepsek / CBTPRO-ADMIN-RESET)">
                 </div>
               </div>
               <div class="form-grid" style="background:#f8fafc; padding:12px; border-radius:8px; border:1px solid var(--border); margin-bottom:15px;">
@@ -1135,6 +1143,35 @@
               </div>
             </form>
           </div>
+          <!-- BACKUP & RESTORE UNIVERSAL (v5.2) -->
+          <div class="card" style="margin-top:20px; border:1px solid #bfdbfe; background:linear-gradient(135deg,#f8fafc,#eff6ff);">
+            <div class="card-header">
+              <div class="card-title"><i class="fa-solid fa-database" style="color:var(--primary);"></i> Backup &amp; Restore Database Universal (Migrasi Lintas 4 Mode)</div>
+            </div>
+            <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">
+              Ekspor seluruh database ke satu file <strong>JSON Universal v5.2</strong> yang dapat langsung di-restore ke <strong>Offline XAMPP</strong>, <strong>Online Hosting</strong>, <strong>Google Apps Script</strong>, maupun <strong>Supabase</strong>.
+            </p>
+            <div class="form-grid" style="align-items:end;">
+              <div>
+                <button type="button" class="btn btn-primary btn-block" onclick="handleExportDatabaseBackup()">
+                  <i class="fa-solid fa-download"></i> Unduh Backup Database (.json)
+                </button>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label>Mode Restore</label>
+                <select id="restoreModeSelect" class="form-control">
+                  <option value="REPLACE">Timpa Total (Replace — Kosongkan data lama)</option>
+                  <option value="MERGE">Gabung / Perbarui (Merge — Pertahankan data lama)</option>
+                </select>
+              </div>
+              <div>
+                <label class="btn btn-warning btn-block" style="cursor:pointer; margin:0; text-align:center;">
+                  <i class="fa-solid fa-upload"></i> Restore Database dari File (.json)
+                  <input type="file" id="restoreBackupFileInput" accept=".json,application/json" style="display:none;" onchange="handleRestoreDatabaseBackup(event)">
+                </label>
+              </div>
+            </div>
+          </div>
         </section>
 
         <!-- ==================== TAB 3: DATA GURU ==================== -->
@@ -1144,9 +1181,18 @@
               <h1>Manajemen Data Guru</h1>
               <p>Kelola akun guru penyusun soal dan penyelenggara ujian.</p>
             </div>
-            <button class="btn btn-primary" onclick="openTeacherModal()">
-              <i class="fa-solid fa-user-plus"></i> Tambah Guru
-            </button>
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+              <button class="btn btn-outline" onclick="downloadTeacherExcelTemplate()">
+                <i class="fa-solid fa-download"></i> Template Excel Guru
+              </button>
+              <label class="btn btn-success" style="cursor:pointer; margin:0;">
+                <i class="fa-solid fa-file-excel"></i> Impor Excel Guru
+                <input type="file" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleImportTeachersExcel(event)">
+              </label>
+              <button class="btn btn-primary" onclick="openTeacherModal()">
+                <i class="fa-solid fa-user-plus"></i> Tambah Guru
+              </button>
+            </div>
           </div>
           <div class="card">
             <div class="toolbar-filter">
@@ -1177,9 +1223,18 @@
               <h1>Data Mata Pelajaran</h1>
               <p>Kelola daftar kode dan nama mata pelajaran ujian.</p>
             </div>
-            <button class="btn btn-primary" onclick="openSubjectModal()">
-              <i class="fa-solid fa-plus"></i> Tambah Mata Pelajaran
-            </button>
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+              <button class="btn btn-outline" onclick="downloadSubjectExcelTemplate()">
+                <i class="fa-solid fa-download"></i> Template Excel Mapel
+              </button>
+              <label class="btn btn-success" style="cursor:pointer; margin:0;">
+                <i class="fa-solid fa-file-excel"></i> Impor Excel Mapel
+                <input type="file" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleImportSubjectsExcel(event)">
+              </label>
+              <button class="btn btn-primary" onclick="openSubjectModal()">
+                <i class="fa-solid fa-plus"></i> Tambah Mata Pelajaran
+              </button>
+            </div>
           </div>
           <div class="card">
             <div class="table-responsive">
@@ -1205,9 +1260,18 @@
               <h1>Data Kelas & Rombongan Belajar</h1>
               <p>Kelola daftar kelas peserta ujian.</p>
             </div>
-            <button class="btn btn-primary" onclick="openClassModal()">
-              <i class="fa-solid fa-plus"></i> Tambah Kelas
-            </button>
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+              <button class="btn btn-outline" onclick="downloadClassExcelTemplate()">
+                <i class="fa-solid fa-download"></i> Template Excel Kelas
+              </button>
+              <label class="btn btn-success" style="cursor:pointer; margin:0;">
+                <i class="fa-solid fa-file-excel"></i> Impor Excel Kelas
+                <input type="file" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleImportClassesExcel(event)">
+              </label>
+              <button class="btn btn-primary" onclick="openClassModal()">
+                <i class="fa-solid fa-plus"></i> Tambah Kelas
+              </button>
+            </div>
           </div>
           <div class="card">
             <div class="table-responsive">
@@ -1257,6 +1321,9 @@
               <label style="display:inline-flex; align-items:center; gap:6px; font-weight:600; font-size:12.5px; cursor:pointer; padding:6px 10px; background:#f8fafc; border:1px solid var(--border); border-radius:8px;">
                 <input type="checkbox" id="toggleShowStudentPassword" onchange="renderStudentsTable()"> Tampilkan Password
               </label>
+              <button class="btn btn-outline btn-sm admin-only-action" onclick="handleResetLoginBulkStudents()" title="Reset login semua siswa pada kelas terpilih (atau semua kelas)">
+                <i class="fa-solid fa-unlock-keyhole"></i> Reset Login Massal
+              </button>
               <button class="btn btn-warning btn-sm admin-only-action" onclick="confirmDeleteStudentsBySelectedClass()" title="Hapus semua siswa pada kelas yang dipilih di dropdown">
                 <i class="fa-solid fa-user-minus"></i> Hapus Siswa Kelas Ini
               </button>
@@ -1581,11 +1648,17 @@
           <div class="card no-print">
             <div class="toolbar-filter" style="margin-bottom:0;">
               <label style="font-weight:700;">Pilih Jadwal Ujian:</label>
-              <select id="reportExamSelect" class="form-control" style="min-width:300px;" onchange="loadExamResultsAndAnalysis('RESULTS')">
+              <select id="reportExamSelect" class="form-control" style="min-width:260px;" onchange="loadExamResultsAndAnalysis('RESULTS')">
                 <option value="">-- Pilih Ujian untuk Melihat Laporan --</option>
+              </select>
+              <select id="reportClassFilterSelect" class="form-control" style="min-width:170px;" onchange="applyReportClassFilter()">
+                <option value="">-- Semua Kelas --</option>
               </select>
               <button class="btn btn-primary" onclick="loadExamResultsAndAnalysis('RESULTS')">
                 <i class="fa-solid fa-magnifying-glass"></i> Tampilkan Laporan
+              </button>
+              <button class="btn btn-danger btn-sm" onclick="confirmDeleteSelectedExamHistory()" title="Hapus seluruh histori &amp; nilai peserta pada ujian yang dipilih (ikut terhapus di siswa)">
+                <i class="fa-solid fa-trash-can"></i> Hapus Histori Ujian
               </button>
             </div>
           </div>
@@ -1801,7 +1874,14 @@
               <button class="btn btn-primary" onclick="loadMonitoringData()">
                 <i class="fa-solid fa-arrows-rotate"></i> Muat Ulang Monitoring
               </button>
+              <button class="btn btn-warning" onclick="handleResetLoginBulkMonitoring()" title="Reset login seluruh peserta yang tampil sesuai filter">
+                <i class="fa-solid fa-unlock-keyhole"></i> Reset Login Massal
+              </button>
+              <button class="btn btn-danger" onclick="handleForceStopBulk()" title="Hentikan paksa seluruh peserta IN_PROGRESS yang tampil sesuai filter">
+                <i class="fa-solid fa-hand"></i> Hentikan Paksa Massal
+              </button>
               <button class="btn btn-outline admin-only-action" onclick="clearAllLoginHistory()"><i class="fa-solid fa-eraser"></i> Bersihkan Riwayat Login</button>
+              <button class="btn btn-outline admin-only-action" style="color:var(--danger); border-color:#fecaca;" onclick="confirmDeleteMonitoringExamHistory()"><i class="fa-solid fa-trash"></i> Hapus Histori Ujian</button>
             </div>
           </div>
 
@@ -2671,7 +2751,7 @@
 
     function applySchoolBranding() {
       const s = STATE.settings || {};
-      const name = s.SCHOOL_NAME || 'UPT SMP NEGERI 1 SABBANG';
+      const name = s.SCHOOL_NAME || 'SMP NEGERI UNGGULAN NUSANTARA';
       const logo = s.SCHOOL_LOGO || 'https://cdn-icons-png.flaticon.com/512/3135/3135755.png';
       const tp = 'TP ' + (s.ACADEMIC_YEAR || '2026/2027') + ' - ' + (s.SEMESTER || 'Ganjil');
 
@@ -2931,7 +3011,8 @@
         TIMEZONE: document.getElementById('setTimezone').value,
         SCHOOL_CITY: encodeSchoolCityWithV51(document.getElementById('setSchoolCity') ? document.getElementById('setSchoolCity').value.trim() : '', parseV51Config()),
         LETTERHEAD_MODE: document.getElementById('setLetterheadMode') ? document.getElementById('setLetterheadMode').value : 'STANDARD',
-        SCHOOL_LETTERHEAD_IMAGE: document.getElementById('setLetterheadUrl') ? document.getElementById('setLetterheadUrl').value.trim() : ''
+        SCHOOL_LETTERHEAD_IMAGE: document.getElementById('setLetterheadUrl') ? document.getElementById('setLetterheadUrl').value.trim() : '',
+        ADMIN_RECOVERY_CODE: document.getElementById('setAdminRecoveryCode') ? document.getElementById('setAdminRecoveryCode').value.trim() : ''
       };
 
       const fileInput = document.getElementById('setLogoFileInput');
@@ -4375,10 +4456,11 @@
         Status: 'Aktif'
       };
 
-      const selectedCls = String(ex.ClassIDs || '').split(',').map(s => s.trim());
+      const selectedCls = String(ex.ClassIDs || '').split(',').map(s => s.trim()).filter(Boolean);
+      window._examModalExcludedSet = new Set(String(ex.ExcludedStudentIDs || '').split(',').map(s => s.trim()).filter(Boolean));
       const clsChecks = STATE.master.classes.map(c => `
-        <label style="display:inline-flex; align-items:center; gap:6px; margin-right:14px;">
-          <input type="checkbox" name="exClsChk" value="${c.ClassID}" ${selectedCls.includes(c.ClassID) ? 'checked' : ''}>
+        <label style="display:inline-flex; align-items:center; gap:6px; margin-right:14px; cursor:pointer;">
+          <input type="checkbox" name="exClsChk" value="${c.ClassID}" ${selectedCls.includes(c.ClassID) ? 'checked' : ''} onchange="renderExamParticipantStudentList()">
           ${escapeHtml(c.ClassName)}
         </label>
       `).join('');
@@ -4418,6 +4500,17 @@
         <div class="form-group">
           <label>Kelas Peserta Ujian *</label>
           <div style="padding:10px; border:1px solid var(--border); border-radius:8px;">${clsChecks}</div>
+        </div>
+        <div id="examStudentSelectorWrapper" class="form-group hidden" style="background:#f8fafc; padding:12px; border:1px solid var(--border); border-radius:8px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+            <label style="margin:0; font-weight:700; color:var(--primary-dark);"><i class="fa-solid fa-users"></i> Daftar Siswa Peserta (<span id="examStuCheckedCount">0</span> aktif)</label>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <input type="text" id="examStuSearch" class="form-control" style="padding:4px 8px; width:160px; font-size:12px;" placeholder="Cari siswa..." oninput="renderExamParticipantStudentList()">
+              <button type="button" class="btn btn-outline btn-sm" onclick="toggleAllModalStudents('exam', true)">Centang Semua</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="toggleAllModalStudents('exam', false)">Hapus Semua</button>
+            </div>
+          </div>
+          <div id="examStudentChecklistBox" style="max-height:175px; overflow-y:auto; display:grid; grid-template-columns:repeat(auto-fill, minmax(210px, 1fr)); gap:6px; font-size:12.5px;"></div>
         </div>
 
         <div class="form-grid">
@@ -4506,6 +4599,7 @@
         }
       }
       toggleExamSelectionMethodUI();
+      renderExamParticipantStudentList();
       await loadBankQuestionsForExamModal();
     }
 
@@ -4548,6 +4642,7 @@
         BankID: document.getElementById('mdlExBank').value,
         Status: document.getElementById('mdlExStatus').value,
         ClassIDs: selectedClasses,
+        ExcludedStudentIDs: Array.from(window._examModalExcludedSet || []),
         ExamDate: document.getElementById('mdlExDate').value,
         StartTime: document.getElementById('mdlExStart').value,
         EndTime: document.getElementById('mdlExEnd').value,
@@ -4614,10 +4709,40 @@
       renderItemAnalysisView(res);
     }
 
-    function renderExamResultsReportView(data) {
+    function populateReportClassFilterOptions(resultsList) {
+      const sel = document.getElementById('reportClassFilterSelect');
+      if (!sel) return;
+      const prev = sel.value;
+      const clsNames = Array.from(new Set((resultsList || []).map(r => String(r.ClassName || '').trim()).filter(Boolean))).sort();
+      sel.innerHTML = '<option value="">-- Semua Kelas --</option>' + clsNames.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      if (clsNames.includes(prev)) sel.value = prev;
+    }
+
+    function getFilteredReportParticipants() {
+      const all = (STATE.currentReportData && STATE.currentReportData.participantResults) ? STATE.currentReportData.participantResults : [];
+      const cls = document.getElementById('reportClassFilterSelect') ? document.getElementById('reportClassFilterSelect').value : '';
+      return cls ? all.filter(r => String(r.ClassName || '') === cls) : all;
+    }
+
+    function applyReportClassFilter() {
+      if (STATE.currentReportData) renderExamResultsReportView(STATE.currentReportData, true);
+    }
+
+    function renderExamResultsReportView(data, keepClassFilter) {
       document.getElementById('reportContentContainer').classList.remove('hidden');
-      const st = data.summaryStats;
       const ex = data.exam;
+      if (!keepClassFilter) populateReportClassFilterOptions(data.participantResults || []);
+      const filtered = getFilteredReportParticipants();
+      const clsFilterVal = document.getElementById('reportClassFilterSelect') ? document.getElementById('reportClassFilterSelect').value : '';
+
+      const grades = filtered.map(r => parseFloat(r.FinalGrade) || 0);
+      const totP = filtered.length;
+      const avgG = totP > 0 ? Math.round((grades.reduce((a, b) => a + b, 0) / totP) * 100) / 100 : 0;
+      const maxG = totP > 0 ? Math.max.apply(null, grades) : 0;
+      const minG = totP > 0 ? Math.min.apply(null, grades) : 0;
+      const passC = filtered.filter(r => r.IsPassed === 'TUNTAS').length;
+      const failC = totP - passC;
+      const passPct = totP > 0 ? Math.round((passC / totP) * 1000) / 10 : 0;
 
       const kopBox = document.getElementById('printResultsKopBox');
       if (kopBox) kopBox.innerHTML = renderDocumentLetterheadHtml();
@@ -4629,7 +4754,7 @@
       if (anlTch) anlTch.textContent = ex.TeacherName || (STATE.session ? STATE.session.FullName : '-');
       toggleReportSignatures();
       document.getElementById('printExamTitleResults').textContent =
-        `LAPORAN HASIL UJIAN: ${ex.ExamTitle} | MATA PELAJARAN: ${ex.SubjectName} | KKM: ${ex.KKM} | MAKS. NON-ESSAY: ${(ex.MaxNonEssayScore !== undefined && ex.MaxNonEssayScore !== null && ex.MaxNonEssayScore !== '') ? ex.MaxNonEssayScore : 100}`;
+        `LAPORAN HASIL UJIAN: ${ex.ExamTitle}${clsFilterVal ? ' | KELAS: ' + clsFilterVal : ''} | MATA PELAJARAN: ${ex.SubjectName} | KKM: ${ex.KKM} | MAKS. NON-ESSAY: ${(ex.MaxNonEssayScore !== undefined && ex.MaxNonEssayScore !== null && ex.MaxNonEssayScore !== '') ? ex.MaxNonEssayScore : 100}`;
       const pPrinc = document.getElementById('printRepPrincipalName');
       const pNip = document.getElementById('printRepPrincipalNip');
       const pTch = document.getElementById('printRepTeacherName');
@@ -4637,14 +4762,14 @@
       if (pNip) pNip.textContent = 'NIP. ' + (STATE.settings.PRINCIPAL_NIP || '-');
       if (pTch) pTch.textContent = ex.TeacherName || (STATE.session ? STATE.session.FullName : '-');
 
-      document.getElementById('repTotalParticipants').textContent = st.totalParticipants;
-      document.getElementById('repAvgGrade').textContent = st.averageGrade;
-      document.getElementById('repMaxMinGrade').textContent = `${st.highestGrade} / ${st.lowestGrade}`;
-      document.getElementById('repPassRate').textContent = `${st.passPercentage}%`;
-      document.getElementById('repPassDetailText').textContent = `Tuntas: ${st.passedCount} | Belum: ${st.failedCount}`;
+      document.getElementById('repTotalParticipants').textContent = totP;
+      document.getElementById('repAvgGrade').textContent = avgG;
+      document.getElementById('repMaxMinGrade').textContent = `${maxG} / ${minG}`;
+      document.getElementById('repPassRate').textContent = `${passPct}%`;
+      document.getElementById('repPassDetailText').textContent = `Tuntas: ${passC} | Belum: ${failC}`;
 
       const tbody = document.getElementById('resultsReportTableBody');
-      tbody.innerHTML = (data.participantResults || []).map((r, idx) => `
+      tbody.innerHTML = filtered.map((r, idx) => `
         <tr>
           <td><strong>#${idx + 1}</strong></td>
           <td>${escapeHtml(r.NIS)}</td>
@@ -4818,7 +4943,7 @@
         return Math.round(((d2.getTime() - d1.getTime()) / 60000) * 10) / 10;
       };
 
-      const rows = STATE.currentReportData.participantResults.map((r, i) => {
+      const rows = getFilteredReportParticipants().map((r, i) => {
         const stTime = r.StartTime || startMap[r.ParticipantID] || '';
         const subTime = r.SubmitTime || '';
         return {
@@ -5414,7 +5539,10 @@
             STATE.examRunner.remainingSeconds = res.remainingSeconds;
           }
           indicator.innerHTML = '<i class="fa-solid fa-circle-check"></i> Jawaban Tersimpan Otomatis';
-        } else if (res && res.code === 'TIME_EXPIRED') {
+        } else if (res && (res.code === 'TIME_EXPIRED' || res.code === 'EXAM_CLOSED')) {
+          if (res.code === 'EXAM_CLOSED') {
+            showToast('Ujian Anda telah dihentikan paksa oleh Pengawas/Admin.', 'warning');
+          }
           handleAutoTimeoutSubmit();
         }
       } catch (e) {
@@ -5950,10 +6078,12 @@
       const rmFilter = (pInfo && pInfo.RoomID) ? pInfo.RoomID : (document.getElementById('monitoringRoomSelect') ? document.getElementById('monitoringRoomSelect').value : '');
       const cfgRooms = parseV51Config().rooms || [];
       let roomAllowedClasses = null;
+      let roomExcludedStudents = [];
       if (rmFilter) {
         const rmObj = cfgRooms.find(r => String(r.RoomID) === String(rmFilter));
-        if (rmObj && rmObj.ClassIDs) {
-          roomAllowedClasses = String(rmObj.ClassIDs).split(',').map(x => x.trim()).filter(Boolean);
+        if (rmObj) {
+          if (rmObj.ClassIDs) roomAllowedClasses = String(rmObj.ClassIDs).split(',').map(x => x.trim()).filter(Boolean);
+          if (rmObj.ExcludedStudentIDs) roomExcludedStudents = String(rmObj.ExcludedStudentIDs).split(',').map(x => x.trim()).filter(Boolean);
         }
       }
       const clsObj = clsFilter ? (STATE.master.classes || []).find(c => String(c.ClassID) === String(clsFilter)) : null;
@@ -5971,8 +6101,10 @@
         if (roomAllowedClasses && roomAllowedClasses.length > 0) {
           if (!mCid || !roomAllowedClasses.includes(mCid)) return false;
         }
+        if (roomExcludedStudents.length > 0 && roomExcludedStudents.includes(String(m.StudentID))) return false;
         return true;
       });
+      window._monitoringFilteredCache = filtered.map(item => item.m);
 
       if (filtered.length === 0) {
         tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:20px;">Belum ada peserta aktif yang sesuai filter ujian/kelas/ruang.</td></tr>';
@@ -6002,11 +6134,17 @@
               : '<span class="badge badge-green">Aman (0)</span>'}
           </td>
           <td>
+            ${m.Status === 'IN_PROGRESS' ? `<button class="btn btn-danger btn-sm" onclick="handleForceStopSingle('${m.ParticipantID}', '${escapeHtml(m.StudentName)}')" title="Hentikan paksa &amp; hitung nilai sekarang">
+              <i class="fa-solid fa-hand"></i> Berhenti Paksa
+            </button>` : ''}
             <button class="btn btn-warning btn-sm" onclick="handleResetStudentLogin('${m.StudentID}', '${escapeHtml(m.StudentName)}')">
               <i class="fa-solid fa-unlock-keyhole"></i> Reset Login
             </button>
-            ${isAdmin ? `<button class="btn btn-danger btn-sm" onclick="handleResetCheatViolations('${m.ParticipantID}', '${escapeHtml(m.StudentName)}')">
-              <i class="fa-solid fa-rotate-left"></i> Reset Pelanggaran
+            ${isAdmin ? `<button class="btn btn-outline btn-sm" onclick="handleResetCheatViolations('${m.ParticipantID}', '${escapeHtml(m.StudentName)}')" title="Reset Pelanggaran">
+              <i class="fa-solid fa-rotate-left"></i>
+            </button>` : ''}
+            ${!pInfo ? `<button class="btn btn-outline btn-sm" style="color:var(--danger); border-color:#fecaca;" onclick="confirmDeleteParticipantHistory('${m.ParticipantID}', '${escapeHtml(m.StudentName)}')" title="Hapus Histori Ujian Peserta (ikut terhapus di siswa)">
+              <i class="fa-solid fa-trash"></i>
             </button>` : ''}
           </td>
         </tr>
@@ -6043,9 +6181,10 @@
       const rooms = parseV51Config().rooms || [];
       const r = rooms.find(x => x.RoomID === roomId) || {};
       const selectedCls = String(r.ClassIDs || '').split(',').map(x => x.trim()).filter(Boolean);
+      window._roomModalExcludedSet = new Set(String(r.ExcludedStudentIDs || '').split(',').map(x => x.trim()).filter(Boolean));
       const clsChecks = (STATE.master.classes || []).map(c => `
-        <label style="display:inline-flex; align-items:center; gap:6px; margin-right:14px;">
-          <input type="checkbox" name="rmClsChk" value="${c.ClassID}" ${selectedCls.includes(c.ClassID) ? 'checked' : ''}>
+        <label style="display:inline-flex; align-items:center; gap:6px; margin-right:14px; cursor:pointer;">
+          <input type="checkbox" name="rmClsChk" value="${c.ClassID}" ${selectedCls.includes(c.ClassID) ? 'checked' : ''} onchange="renderRoomParticipantStudentList()">
           ${escapeHtml(c.ClassName)}
         </label>
       `).join('');
@@ -6064,28 +6203,41 @@
           <label>Kelas Peserta di Ruang Ini (Kosongkan = Semua Kelas)</label>
           <div style="padding:10px; border:1px solid var(--border); border-radius:8px;">${clsChecks || 'Belum ada data kelas'}</div>
         </div>
+        <div id="roomStudentSelectorWrapper" class="form-group hidden" style="background:#f8fafc; padding:12px; border:1px solid var(--border); border-radius:8px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+            <label style="margin:0; font-weight:700; color:var(--primary-dark);"><i class="fa-solid fa-users"></i> Daftar Siswa di Ruang Ini (<span id="roomStuCheckedCount">0</span> aktif)</label>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <input type="text" id="roomStuSearch" class="form-control" style="padding:4px 8px; width:160px; font-size:12px;" placeholder="Cari siswa..." oninput="renderRoomParticipantStudentList()">
+              <button type="button" class="btn btn-outline btn-sm" onclick="toggleAllModalStudents('room', true)">Centang Semua</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="toggleAllModalStudents('room', false)">Hapus Semua</button>
+            </div>
+          </div>
+          <div id="roomStudentChecklistBox" style="max-height:175px; overflow-y:auto; display:grid; grid-template-columns:repeat(auto-fill, minmax(210px, 1fr)); gap:6px; font-size:12.5px;"></div>
+        </div>
       `;
       const footer = `
         <button class="btn btn-outline" onclick="closeUniversalModal()">Batal</button>
         <button class="btn btn-primary" onclick="submitRoomModal('${roomId}')"><i class="fa-solid fa-check"></i> Simpan Ruang</button>
       `;
       openUniversalModal(roomId ? 'Edit Ruang Ujian' : 'Tambah Ruang Ujian Baru', body, footer);
+      renderRoomParticipantStudentList();
     }
 
     async function submitRoomModal(roomId) {
       const name = document.getElementById('mdlRoomName').value.trim();
       if (!name) { showToast('Nama ruang wajib diisi.', 'warning'); return; }
       const cids = Array.from(document.querySelectorAll('input[name="rmClsChk"]:checked')).map(el => el.value).join(',');
+      const exStu = Array.from(window._roomModalExcludedSet || []).join(',');
       const cap = parseInt(document.getElementById('mdlRoomCap').value, 10) || 40;
       const cfg = parseV51Config();
       cfg.rooms = cfg.rooms || [];
       if (roomId) {
-        cfg.rooms = cfg.rooms.map(r => r.RoomID === roomId ? { RoomID: roomId, RoomName: name, ClassIDs: cids, Capacity: cap } : r);
+        cfg.rooms = cfg.rooms.map(r => r.RoomID === roomId ? { RoomID: roomId, RoomName: name, ClassIDs: cids, ExcludedStudentIDs: exStu, Capacity: cap } : r);
         Object.keys(cfg.proctors || {}).forEach(u => {
           if (cfg.proctors[u].RoomID === roomId) cfg.proctors[u].RoomName = name;
         });
       } else {
-        cfg.rooms.push({ RoomID: 'RM-' + Date.now(), RoomName: name, ClassIDs: cids, Capacity: cap });
+        cfg.rooms.push({ RoomID: 'RM-' + Date.now(), RoomName: name, ClassIDs: cids, ExcludedStudentIDs: exStu, Capacity: cap });
       }
       await persistV51Config(cfg, 'Menyimpan ruang ujian...');
       closeUniversalModal();
@@ -6113,22 +6265,27 @@
       const tbody = document.getElementById('supervisorsTableBody');
       if (!tbody) return;
       const cfg = parseV51Config();
-      const sups = (STATE.master.teachers || []).filter(t => String(t.NIP || '').indexOf('PROCTOR:') === 0);
+      const proctorsMap = cfg.proctors || {};
+      const sups = (STATE.master.teachers || []).filter(t => {
+        const u = String(t.Username || '').toLowerCase();
+        return String(t.NIP || '').indexOf('PROCTOR:') === 0 || Boolean(proctorsMap[u]);
+      });
       if (sups.length === 0) {
         tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:18px;">Belum ada akun Pengawas Ruang.</td></tr>';
         return;
       }
       tbody.innerHTML = sups.map(s => {
-        const pMeta = (cfg.proctors && cfg.proctors[String(s.Username || '').toLowerCase()]) || {};
+        const pMeta = proctorsMap[String(s.Username || '').toLowerCase()] || {};
+        const isFromTeacher = String(s.NIP || '').indexOf('PROCTOR:') !== 0;
         return `
           <tr>
-            <td><strong>${escapeHtml(s.FullName)}</strong></td>
+            <td><strong>${escapeHtml(s.FullName)}</strong> ${isFromTeacher ? '<span class="badge badge-gray" style="font-size:10px;">Guru</span>' : ''}</td>
             <td><span class="badge badge-blue">${escapeHtml(s.Username)}</span></td>
             <td><span class="badge badge-green">${escapeHtml(pMeta.RoomName || 'Semua Ruang')}</span></td>
             <td>${escapeHtml(s.Phone || '-')}</td>
             <td>
               <button class="btn btn-outline btn-sm" onclick="openSupervisorModal('${s.TeacherID}')"><i class="fa-solid fa-pen"></i></button>
-              <button class="btn btn-danger btn-sm" onclick="confirmDeleteSupervisor('${s.TeacherID}', '${escapeHtml(s.Username)}', '${escapeHtml(s.FullName)}')"><i class="fa-solid fa-trash"></i></button>
+              <button class="btn btn-danger btn-sm" onclick="confirmDeleteSupervisor('${s.TeacherID}', '${escapeHtml(s.Username)}', '${escapeHtml(s.FullName)}', ${isFromTeacher ? 'true' : 'false'})"><i class="fa-solid fa-trash"></i></button>
             </td>
           </tr>
         `;
@@ -6141,7 +6298,25 @@
       const pMeta = (s.Username && cfg.proctors && cfg.proctors[String(s.Username).toLowerCase()]) || {};
       const rmOpts = '<option value="">-- Semua Ruang --</option>' +
         (cfg.rooms || []).map(r => `<option value="${r.RoomID}" ${String(pMeta.RoomID) === String(r.RoomID) ? 'selected' : ''}>${escapeHtml(r.RoomName)}</option>`).join('');
+      const tchOpts = '<option value="">-- Pilih Nama Guru --</option>' +
+        (STATE.master.teachers || []).filter(t => String(t.Username || '').toLowerCase() !== 'admin' && String(t.NIP || '').indexOf('PROCTOR:') !== 0)
+          .map(t => `<option value="${t.TeacherID}">${escapeHtml(t.FullName)} (${escapeHtml(t.Username)})</option>`).join('');
       const body = `
+        ${!supId ? `
+        <div class="form-group" style="background:#f8fafc; padding:10px 12px; border-radius:8px; border:1px solid var(--border);">
+          <label style="margin-bottom:6px;">Sumber Data Pengawas Ruang</label>
+          <div style="display:flex; gap:16px; flex-wrap:wrap; font-size:13px;">
+            <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-weight:600;">
+              <input type="radio" name="supSourceMode" value="MANUAL" checked onchange="toggleSupervisorSourceUI()"> Ketik Manual
+            </label>
+            <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-weight:600;">
+              <input type="radio" name="supSourceMode" value="TEACHER" onchange="toggleSupervisorSourceUI()"> Ambil dari Data Guru
+            </label>
+          </div>
+          <div id="mdlSupTeacherPickerBox" class="hidden" style="margin-top:10px;">
+            <select id="mdlSupTeacherSelect" class="form-control" onchange="onSelectSupervisorTeacher()">${tchOpts}</select>
+          </div>
+        </div>` : ''}
         <div class="form-grid">
           <div class="form-group">
             <label>Nama Lengkap Pengawas *</label>
@@ -6156,7 +6331,7 @@
             <input type="text" id="mdlSupUser" class="form-control" value="${escapeHtml(s.Username || '')}" required>
           </div>
           <div class="form-group">
-            <label>Password ${supId ? '(Kosongkan jika tetap)' : '*'}</label>
+            <label id="mdlSupPassLabel">Password ${supId ? '(Kosongkan jika tetap)' : '*'}</label>
             <input type="password" id="mdlSupPass" class="form-control" placeholder="${supId ? 'Biarkan kosong jika tidak diubah' : 'Masukkan password'}">
           </div>
           <div class="form-group">
@@ -6175,23 +6350,74 @@
       openUniversalModal(supId ? 'Edit Pengawas Ruang' : 'Tambah Pengawas Ruang Baru', body, footer);
     }
 
+    function toggleSupervisorSourceUI() {
+      const modeEl = document.querySelector('input[name="supSourceMode"]:checked');
+      const isTch = Boolean(modeEl && modeEl.value === 'TEACHER');
+      const box = document.getElementById('mdlSupTeacherPickerBox');
+      if (box) box.classList.toggle('hidden', !isTch);
+      const userEl = document.getElementById('mdlSupUser');
+      if (userEl) userEl.readOnly = isTch;
+      const passLbl = document.getElementById('mdlSupPassLabel');
+      if (passLbl) passLbl.textContent = isTch ? 'Password (Kosongkan agar pakai password guru)' : 'Password *';
+      if (!isTch) {
+        const sel = document.getElementById('mdlSupTeacherSelect');
+        if (sel) sel.value = '';
+      }
+    }
+
+    function onSelectSupervisorTeacher() {
+      const tid = document.getElementById('mdlSupTeacherSelect') ? document.getElementById('mdlSupTeacherSelect').value : '';
+      const t = (STATE.master.teachers || []).find(x => x.TeacherID === tid);
+      if (!t) return;
+      document.getElementById('mdlSupName').value = t.FullName || '';
+      document.getElementById('mdlSupUser').value = t.Username || '';
+      document.getElementById('mdlSupPhone').value = t.Phone || '';
+    }
+
     async function submitSupervisorModal(supId, oldUsername) {
+      const modeEl = document.querySelector('input[name="supSourceMode"]:checked');
+      const isTch = Boolean(!supId && modeEl && modeEl.value === 'TEACHER');
       const name = document.getElementById('mdlSupName').value.trim();
       const user = document.getElementById('mdlSupUser').value.trim();
       const pass = document.getElementById('mdlSupPass').value.trim();
       const roomId = document.getElementById('mdlSupRoom').value;
       const phone = document.getElementById('mdlSupPhone').value.trim();
       if (!name || !user) { showToast('Nama pengawas dan username wajib diisi.', 'warning'); return; }
-      if (!supId && !pass) { showToast('Password wajib diisi untuk pengawas baru.', 'warning'); return; }
 
+      const cfg = parseV51Config();
+      cfg.proctors = cfg.proctors || {};
+      const rmObj = (cfg.rooms || []).find(r => String(r.RoomID) === String(roomId));
+
+      if (isTch) {
+        const srcTchId = document.getElementById('mdlSupTeacherSelect') ? document.getElementById('mdlSupTeacherSelect').value : '';
+        if (!srcTchId) { showToast('Pilih guru terlebih dahulu dari dropdown.', 'warning'); return; }
+        if (pass) {
+          const tObj = (STATE.master.teachers || []).find(x => x.TeacherID === srcTchId);
+          if (tObj) {
+            await callBackend('saveTeacher', [STATE.token, {
+              TeacherID: srcTchId, FullName: name, NIP: tObj.NIP || '', Username: user, Password: pass, Phone: phone, SubjectIDs: tObj.SubjectIDs || ''
+            }], 'Memperbarui password guru pengawas...');
+          }
+        }
+        cfg.proctors[user.toLowerCase()] = { RoomID: roomId, RoomName: rmObj ? rmObj.RoomName : 'Semua Ruang', isTeacher: true };
+        await persistV51Config(cfg, 'Menugaskan guru sebagai pengawas...');
+        closeUniversalModal();
+        showToast('Guru berhasil ditugaskan sebagai Pengawas Ruang!', 'success');
+        refreshTeacherData();
+        return;
+      }
+
+      if (!supId && !pass) { showToast('Password wajib diisi untuk pengawas baru (mode manual).', 'warning'); return; }
+      const existingRec = (STATE.master.teachers || []).find(x => x.TeacherID === supId);
+      const isExistingTeacher = existingRec && String(existingRec.NIP || '').indexOf('PROCTOR:') !== 0;
       const res = await callBackend('saveTeacher', [STATE.token, {
         TeacherID: supId,
         FullName: name,
-        NIP: 'PROCTOR:' + roomId,
+        NIP: isExistingTeacher ? (existingRec.NIP || '') : ('PROCTOR:' + roomId),
         Username: user,
         Password: pass,
         Phone: phone,
-        SubjectIDs: 'ALL'
+        SubjectIDs: isExistingTeacher ? (existingRec.SubjectIDs || '') : 'ALL'
       }], 'Menyimpan akun pengawas ruang...');
 
       if (!res || !res.success) {
@@ -6199,13 +6425,10 @@
         return;
       }
 
-      const cfg = parseV51Config();
-      cfg.proctors = cfg.proctors || {};
       if (oldUsername && oldUsername.toLowerCase() !== user.toLowerCase()) {
         delete cfg.proctors[oldUsername.toLowerCase()];
       }
-      const rmObj = (cfg.rooms || []).find(r => String(r.RoomID) === String(roomId));
-      cfg.proctors[user.toLowerCase()] = { RoomID: roomId, RoomName: rmObj ? rmObj.RoomName : 'Semua Ruang' };
+      cfg.proctors[user.toLowerCase()] = { RoomID: roomId, RoomName: rmObj ? rmObj.RoomName : 'Semua Ruang', isTeacher: Boolean(isExistingTeacher) };
       await persistV51Config(cfg, null);
 
       closeUniversalModal();
@@ -6213,16 +6436,17 @@
       refreshTeacherData();
     }
 
-    async function confirmDeleteSupervisor(supId, username, name) {
-      if (!confirm('Hapus akun pengawas ruang "' + name + '"?')) return;
-      const res = await callBackend('deleteTeacher', [STATE.token, supId], 'Menghapus pengawas ruang...');
-      if (res && res.success) {
-        const cfg = parseV51Config();
-        if (cfg.proctors && username) delete cfg.proctors[username.toLowerCase()];
-        await persistV51Config(cfg, null);
-        showToast('Akun pengawas ruang berhasil dihapus.', 'success');
-        refreshTeacherData();
+    async function confirmDeleteSupervisor(supId, username, name, isFromTeacher) {
+      if (!confirm('Hapus "' + name + '" dari daftar pengawas ruang?')) return;
+      if (!isFromTeacher) {
+        const res = await callBackend('deleteTeacher', [STATE.token, supId], 'Menghapus pengawas ruang...');
+        if (!res || !res.success) return;
       }
+      const cfg = parseV51Config();
+      if (cfg.proctors && username) delete cfg.proctors[username.toLowerCase()];
+      await persistV51Config(cfg, isFromTeacher ? 'Menghapus penugasan pengawas...' : null);
+      showToast('Pengawas ruang berhasil dihapus.', 'success');
+      refreshTeacherData();
     }
 
     async function exportQuestionsToWord() {
@@ -6273,6 +6497,347 @@
       a.download = 'Ekspor_Soal_CBT_Pro.docx';
       document.body.appendChild(a); a.click(); a.remove();
       showToast('Berhasil mengekspor ' + list.length + ' soal ke format Word (.docx)!', 'success');
+    }
+    /* ================= v5.2: DAFTAR SISWA, HAPUS HISTORI, BERHENTI PAKSA, BACKUP/RESTORE, IMPOR MASTER, RESET MASSAL, LUPA PASSWORD ================= */
+    function renderModalStudentChecklist(kind) {
+      const isExam = (kind === 'exam');
+      const clsNameAttr = isExam ? 'exClsChk' : 'rmClsChk';
+      const wrapper = document.getElementById(isExam ? 'examStudentSelectorWrapper' : 'roomStudentSelectorWrapper');
+      const box = document.getElementById(isExam ? 'examStudentChecklistBox' : 'roomStudentChecklistBox');
+      const countEl = document.getElementById(isExam ? 'examStuCheckedCount' : 'roomStuCheckedCount');
+      const searchEl = document.getElementById(isExam ? 'examStuSearch' : 'roomStuSearch');
+      if (!wrapper || !box) return;
+
+      const selectedCls = Array.from(document.querySelectorAll('input[name="' + clsNameAttr + '"]:checked')).map(el => String(el.value));
+      if (selectedCls.length === 0) {
+        wrapper.classList.add('hidden');
+        return;
+      }
+      wrapper.classList.remove('hidden');
+      const exclSet = isExam ? (window._examModalExcludedSet || new Set()) : (window._roomModalExcludedSet || new Set());
+      const q = searchEl ? searchEl.value.trim().toLowerCase() : '';
+      const allStus = (STATE.master.students || []).filter(s => selectedCls.includes(String(s.ClassID)));
+      const visibleStus = allStus.filter(s => !q || String(s.FullName).toLowerCase().includes(q) || String(s.NIS).toLowerCase().includes(q) || String(s.ClassName).toLowerCase().includes(q));
+      const activeCnt = allStus.filter(s => !exclSet.has(String(s.StudentID))).length;
+      if (countEl) countEl.textContent = activeCnt + ' / ' + allStus.length;
+
+      if (visibleStus.length === 0) {
+        box.innerHTML = '<div style="grid-column:1/-1; color:var(--text-muted); padding:6px;">Tidak ada siswa pada kelas yang dipilih.</div>';
+        return;
+      }
+      box.innerHTML = visibleStus.map(s => {
+        const checked = !exclSet.has(String(s.StudentID));
+        return `<label style="display:flex; align-items:center; gap:6px; padding:4px 6px; background:#fff; border:1px solid #e2e8f0; border-radius:6px; cursor:pointer;">
+          <input type="checkbox" ${checked ? 'checked' : ''} onchange="onToggleModalStudent('${kind}', '${escapeHtml(s.StudentID)}', this.checked)">
+          <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${escapeHtml(s.FullName)} (${escapeHtml(s.ClassName)})">${escapeHtml(s.FullName)} <small style="color:var(--text-muted);">(${escapeHtml(s.ClassName)})</small></span>
+        </label>`;
+      }).join('');
+    }
+
+    function renderExamParticipantStudentList() { renderModalStudentChecklist('exam'); }
+    function renderRoomParticipantStudentList() { renderModalStudentChecklist('room'); }
+
+    function onToggleModalStudent(kind, studentId, isChecked) {
+      const setObj = (kind === 'exam') ? (window._examModalExcludedSet = window._examModalExcludedSet || new Set()) : (window._roomModalExcludedSet = window._roomModalExcludedSet || new Set());
+      if (isChecked) setObj.delete(String(studentId));
+      else setObj.add(String(studentId));
+      renderModalStudentChecklist(kind);
+    }
+
+    function toggleAllModalStudents(kind, checkAll) {
+      const isExam = (kind === 'exam');
+      const clsNameAttr = isExam ? 'exClsChk' : 'rmClsChk';
+      const selectedCls = Array.from(document.querySelectorAll('input[name="' + clsNameAttr + '"]:checked')).map(el => String(el.value));
+      const setObj = isExam ? (window._examModalExcludedSet = window._examModalExcludedSet || new Set()) : (window._roomModalExcludedSet = window._roomModalExcludedSet || new Set());
+      (STATE.master.students || []).filter(s => selectedCls.includes(String(s.ClassID))).forEach(s => {
+        if (checkAll) setObj.delete(String(s.StudentID));
+        else setObj.add(String(s.StudentID));
+      });
+      renderModalStudentChecklist(kind);
+    }
+
+    async function handleForceStopSingle(participantId, studentName) {
+      if (!confirm('Hentikan paksa ujian siswa "' + studentName + '" sekarang? Jawaban yang sudah tersimpan akan langsung dihitung menjadi nilai akhir.')) return;
+      const res = await callBackend('forceSubmitParticipants', [STATE.token, { participantId: participantId }], 'Menghentikan paksa ujian siswa...');
+      showToast((res && res.message) ? res.message : 'Selesai', (res && res.success) ? 'success' : 'error');
+      if (res && res.success) loadMonitoringData();
+    }
+
+    async function handleForceStopBulk() {
+      const list = (window._monitoringFilteredCache || []).filter(m => m.Status === 'IN_PROGRESS');
+      if (list.length === 0) {
+        showToast('Tidak ada peserta berstatus IN_PROGRESS pada daftar monitoring saat ini.', 'warning');
+        return;
+      }
+      if (!confirm('PERINGATAN: Hentikan paksa ' + list.length + ' peserta yang sedang mengerjakan ujian saat ini? Jawaban tersimpan akan langsung dihitung nilainya.')) return;
+      const pids = list.map(m => m.ParticipantID);
+      const res = await callBackend('forceSubmitParticipants', [STATE.token, { participantIds: pids }], 'Menghentikan paksa ' + pids.length + ' peserta...');
+      showToast((res && res.message) ? res.message : 'Selesai', (res && res.success) ? 'success' : 'error');
+      if (res && res.success) loadMonitoringData();
+    }
+
+    async function confirmDeleteParticipantHistory(participantId, studentName) {
+      if (!confirm('Hapus histori ujian, jawaban, dan nilai untuk "' + studentName + '"? Riwayat ini juga akan terhapus di tampilan siswa.')) return;
+      const res = await callBackend('deleteExamHistory', [STATE.token, { participantId: participantId }], 'Menghapus histori peserta...');
+      showToast((res && res.message) ? res.message : 'Selesai', (res && res.success) ? 'success' : 'error');
+      if (res && res.success) loadMonitoringData();
+    }
+
+    async function confirmDeleteSelectedExamHistory() {
+      const examId = document.getElementById('reportExamSelect') ? document.getElementById('reportExamSelect').value : '';
+      if (!examId) { showToast('Pilih jadwal ujian terlebih dahulu.', 'warning'); return; }
+      if (!confirm('PERINGATAN: Hapus SELURUH histori, jawaban, dan nilai peserta pada ujian terpilih? Riwayat juga akan terhapus di tampilan siswa.')) return;
+      if (!confirm('Konfirmasi kedua: Lanjutkan penghapusan histori ujian?')) return;
+      const res = await callBackend('deleteExamHistory', [STATE.token, { examId: examId }], 'Menghapus histori ujian...');
+      showToast((res && res.message) ? res.message : 'Selesai', (res && res.success) ? 'success' : 'error');
+      if (res && res.success) {
+        document.getElementById('reportContentContainer').classList.add('hidden');
+        refreshTeacherData();
+      }
+    }
+
+    async function confirmDeleteMonitoringExamHistory() {
+      const examId = document.getElementById('monitoringExamSelect') ? document.getElementById('monitoringExamSelect').value : '';
+      const msg = examId
+        ? 'PERINGATAN: Hapus SELURUH histori, jawaban, dan nilai peserta pada ujian terpilih?'
+        : 'PERINGATAN KERAS: Hapus SELURUH histori ujian di semua jadwal?';
+      if (!confirm(msg)) return;
+      if (!confirm('Konfirmasi kedua: Lanjutkan penghapusan histori ujian?')) return;
+      const payload = examId ? { examId: examId } : { scope: 'ALL' };
+      const res = await callBackend('deleteExamHistory', [STATE.token, payload], 'Menghapus histori ujian...');
+      showToast((res && res.message) ? res.message : 'Selesai', (res && res.success) ? 'success' : 'error');
+      if (res && res.success) { loadMonitoringData(); refreshTeacherData(); }
+    }
+
+    async function handleExportDatabaseBackup() {
+      const res = await callBackend('exportDatabaseBackup', [STATE.token], 'Membuat file Backup Universal v5.2...');
+      if (!res || !res.success) {
+        showToast((res && res.message) ? res.message : 'Gagal membuat backup.', 'error');
+        return;
+      }
+      const blob = new Blob([JSON.stringify(res, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      const dt = new Date().toISOString().slice(0, 10);
+      a.download = 'CBT_Pro_Backup_v5.2_' + dt + '.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      showToast('Backup database universal berhasil diunduh!', 'success');
+    }
+
+    async function handleRestoreDatabaseBackup(ev) {
+      const file = ev.target && ev.target.files ? ev.target.files[0] : null;
+      ev.target.value = '';
+      if (!file) return;
+      const mode = document.getElementById('restoreModeSelect') ? document.getElementById('restoreModeSelect').value : 'REPLACE';
+      if (!confirm('Restore database dengan mode ' + mode + ' dari file "' + file.name + '"?' + (mode === 'REPLACE' ? ' Data lama akan ditimpa!' : ''))) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        if (!parsed || !parsed.tables || typeof parsed.tables !== 'object') {
+          showToast('File bukan format Backup Universal CBT Pro v5.2 yang valid.', 'error');
+          return;
+        }
+
+        const tableOrder = [
+          'settings', 'users', 'teachers', 'subjects', 'classes', 'students',
+          'question_banks', 'questions', 'question_options', 'exams',
+          'exam_questions', 'exam_participants', 'answers', 'results', 'cheat_logs'
+        ];
+
+        if (mode === 'REPLACE') {
+          const clrRes = await callBackend('importDatabaseRestore', [STATE.token, { mode: 'REPLACE', clearOnly: true, tables: {} }], 'Mengosongkan data lama...');
+          if (!clrRes || !clrRes.success) {
+            showToast((clrRes && clrRes.message) ? clrRes.message : 'Gagal mengosongkan data lama.', 'error');
+            return;
+          }
+        }
+
+        const CHUNK_SIZE = 80;
+        let totalRestored = 0;
+        for (let t = 0; t < tableOrder.length; t++) {
+          const tbl = tableOrder[t];
+          const rows = Array.isArray(parsed.tables[tbl]) ? parsed.tables[tbl] : [];
+          if (rows.length === 0) continue;
+          for (let i = 0; i < rows.length; i += CHUNK_SIZE) {
+            const chunk = rows.slice(i, i + CHUNK_SIZE);
+            const endIdx = Math.min(i + chunk.length, rows.length);
+            const payloadTables = {};
+            payloadTables[tbl] = chunk;
+            const res = await callBackend(
+              'importDatabaseRestore',
+              [STATE.token, { mode: 'MERGE', tables: payloadTables }],
+              'Merestore tabel ' + tbl + ' (' + endIdx + ' / ' + rows.length + ' baris)...'
+            );
+            if (!res || !res.success) {
+              showToast('Gagal pada tabel ' + tbl + ': ' + ((res && res.message) || 'Error tidak diketahui'), 'error');
+              return;
+            }
+            totalRestored += (res.restoredRows || chunk.length);
+          }
+        }
+
+        showToast('Restore database (' + mode + ') berhasil! Total ' + totalRestored + ' baris dipulihkan. Memuat ulang...', 'success');
+        setTimeout(() => location.reload(), 1400);
+      } catch (err) {
+        showToast('Gagal merestore file backup JSON: ' + (err && err.message ? err.message : String(err)), 'error');
+      }
+    }
+
+    function downloadClassExcelTemplate() {
+      const ws = XLSX.utils.json_to_sheet([
+        { Nama_Kelas: 'VII-A', Tingkat: '7', Jurusan: '' },
+        { Nama_Kelas: 'X TKJ 1', Tingkat: '10', Jurusan: 'Teknik Komputer dan Jaringan' }
+      ]);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Template_Kelas');
+      XLSX.writeFile(wb, 'Template_Impor_Kelas_CBTPro.xlsx');
+    }
+
+    async function handleImportClassesExcel(ev) {
+      const file = ev.target && ev.target.files ? ev.target.files[0] : null;
+      ev.target.value = '';
+      if (!file) return;
+      const data = await file.arrayBuffer();
+      const wb = XLSX.read(data, { type: 'array' });
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
+      if (rows.length === 0) { showToast('File Excel kosong.', 'warning'); return; }
+      const res = await callBackend('importClassesBatch', [STATE.token, rows], 'Mengimpor data kelas...');
+      showToast((res && res.message) ? res.message : 'Selesai', (res && res.success) ? 'success' : 'error');
+      if (res && res.success) refreshTeacherData();
+    }
+
+    function downloadSubjectExcelTemplate() {
+      const ws = XLSX.utils.json_to_sheet([
+        { Kode_Mapel: 'IPA', Nama_Mapel: 'Ilmu Pengetahuan Alam' },
+        { Kode_Mapel: 'MTK', Nama_Mapel: 'Matematika' }
+      ]);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Template_Mapel');
+      XLSX.writeFile(wb, 'Template_Impor_Mapel_CBTPro.xlsx');
+    }
+
+    async function handleImportSubjectsExcel(ev) {
+      const file = ev.target && ev.target.files ? ev.target.files[0] : null;
+      ev.target.value = '';
+      if (!file) return;
+      const data = await file.arrayBuffer();
+      const wb = XLSX.read(data, { type: 'array' });
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
+      if (rows.length === 0) { showToast('File Excel kosong.', 'warning'); return; }
+      const res = await callBackend('importSubjectsBatch', [STATE.token, rows], 'Mengimpor mata pelajaran...');
+      showToast((res && res.message) ? res.message : 'Selesai', (res && res.success) ? 'success' : 'error');
+      if (res && res.success) refreshTeacherData();
+    }
+
+    function downloadTeacherExcelTemplate() {
+      const ws = XLSX.utils.json_to_sheet([
+        { NIP: '198501012010011001', Nama_Lengkap: 'Budi Santoso, S.Pd', Username: 'budi.ipa', Password: '123456', Kode_Mapel: 'IPA', No_HP: '081234567890' },
+        { NIP: '199002022015022002', Nama_Lengkap: 'Siti Aminah, S.Pd', Username: 'siti.mtk', Password: '123456', Kode_Mapel: 'MTK', No_HP: '081298765432' }
+      ]);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Template_Guru');
+      XLSX.writeFile(wb, 'Template_Impor_Guru_CBTPro.xlsx');
+    }
+
+    async function handleImportTeachersExcel(ev) {
+      const file = ev.target && ev.target.files ? ev.target.files[0] : null;
+      ev.target.value = '';
+      if (!file) return;
+      const data = await file.arrayBuffer();
+      const wb = XLSX.read(data, { type: 'array' });
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
+      if (rows.length === 0) { showToast('File Excel kosong.', 'warning'); return; }
+      const res = await callBackend('importTeachersBatch', [STATE.token, rows], 'Mengimpor data guru...');
+      showToast((res && res.message) ? res.message : 'Selesai', (res && res.success) ? 'success' : 'error');
+      if (res && res.success) refreshTeacherData();
+    }
+
+    async function handleResetLoginBulkMonitoring() {
+      const list = window._monitoringFilteredCache || [];
+      const studentIds = Array.from(new Set(list.map(m => m.StudentID).filter(Boolean)));
+      if (studentIds.length === 0) {
+        if (!confirm('Daftar monitoring kosong. Reset login massal untuk SELURUH siswa yang sedang aktif?')) return;
+        const resAll = await callBackend('resetStudentLoginBulk', [STATE.token, { scope: 'ALL' }], 'Mereset login seluruh siswa...');
+        showToast((resAll && resAll.message) ? resAll.message : 'Selesai', (resAll && resAll.success) ? 'success' : 'error');
+        if (resAll && resAll.success) loadMonitoringData();
+        return;
+      }
+      if (!confirm('Reset login massal untuk ' + studentIds.length + ' peserta yang tampil pada daftar monitoring saat ini?')) return;
+      const res = await callBackend('resetStudentLoginBulk', [STATE.token, { studentIds: studentIds }], 'Mereset login ' + studentIds.length + ' peserta...');
+      showToast((res && res.message) ? res.message : 'Selesai', (res && res.success) ? 'success' : 'error');
+      if (res && res.success) loadMonitoringData();
+    }
+
+    async function handleResetLoginBulkStudents() {
+      const clsSel = document.getElementById('filterStudentClass');
+      const clsId = clsSel ? clsSel.value : '';
+      const msg = clsId
+        ? 'Reset login massal untuk seluruh siswa pada kelas yang dipilih?'
+        : 'Reset login massal untuk SELURUH siswa di semua kelas?';
+      if (!confirm(msg)) return;
+      const payload = clsId ? { classId: clsId } : { scope: 'ALL' };
+      const res = await callBackend('resetStudentLoginBulk', [STATE.token, payload], 'Mereset login massal siswa...');
+      showToast((res && res.message) ? res.message : 'Selesai', (res && res.success) ? 'success' : 'error');
+      if (res && res.success) refreshTeacherData();
+    }
+
+    function openForgotAdminPasswordModal() {
+      const body = `
+        <div style="font-size:12.5px; color:var(--text-muted); background:#f8fafc; padding:10px 12px; border-radius:8px; border:1px solid var(--border); margin-bottom:12px;">
+          Masukkan <strong>Kode Pemulihan Admin</strong> yang diatur di Pengaturan Sekolah (atau <strong>NIP Kepala Sekolah</strong> / kode default <code>CBTPRO-ADMIN-RESET</code> jika belum diatur).
+        </div>
+        <div class="form-group">
+          <label>Username Admin *</label>
+          <input type="text" id="fgtAdminUser" class="form-control" value="admin" required>
+        </div>
+        <div class="form-group">
+          <label>Kode Pemulihan Admin *</label>
+          <input type="text" id="fgtAdminCode" class="form-control" placeholder="Masukkan Kode Pemulihan / NIP Kepsek" required>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Password Baru (Min. 6 karakter) *</label>
+            <input type="password" id="fgtAdminNewPass" class="form-control" placeholder="Password baru" required>
+          </div>
+          <div class="form-group">
+            <label>Konfirmasi Password Baru *</label>
+            <input type="password" id="fgtAdminConfirmPass" class="form-control" placeholder="Ulangi password baru" required>
+          </div>
+        </div>
+      `;
+      const footer = `
+        <button class="btn btn-outline" onclick="closeUniversalModal()">Batal</button>
+        <button class="btn btn-primary" onclick="submitForgotAdminPassword()"><i class="fa-solid fa-key"></i> Reset Password Admin</button>
+      `;
+      openUniversalModal('Pemulihan Lupa Password Admin', body, footer);
+    }
+
+    async function submitForgotAdminPassword() {
+      const username = document.getElementById('fgtAdminUser').value.trim();
+      const recoveryCode = document.getElementById('fgtAdminCode').value.trim();
+      const newPassword = document.getElementById('fgtAdminNewPass').value;
+      const confirmPass = document.getElementById('fgtAdminConfirmPass').value;
+      if (!username || !recoveryCode || !newPassword) {
+        showToast('Lengkapi semua kolom pemulihan password.', 'warning');
+        return;
+      }
+      if (newPassword.length < 6) {
+        showToast('Password baru minimal 6 karakter.', 'warning');
+        return;
+      }
+      if (newPassword !== confirmPass) {
+        showToast('Konfirmasi password baru tidak cocok.', 'error');
+        return;
+      }
+      const res = await callBackend('resetAdminPassword', [{ username: username, recoveryCode: recoveryCode, newPassword: newPassword }], 'Mereset password admin...');
+      showToast((res && res.message) ? res.message : 'Selesai', (res && res.success) ? 'success' : 'error');
+      if (res && res.success) {
+        closeUniversalModal();
+        const uEl = document.getElementById('loginUsername');
+        const pEl = document.getElementById('loginPassword');
+        if (uEl) uEl.value = username;
+        if (pEl) { pEl.value = ''; pEl.focus(); }
+      }
     }
 
     async function clearAllLoginHistory() {
